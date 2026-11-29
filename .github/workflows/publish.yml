@@ -1,0 +1,36 @@
+name: Publish Jarvis
+
+on:
+  push:
+    branches: [main]
+    paths: [jarvis-site.zip, .github/workflows/publish.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/configure-pages@v5
+      - name: Unpack the website
+        run: |
+          unzip -q jarvis-site.zip -d _site
+          test -f _site/index.html
+          test -f _site/demo-worker.js
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v4
+        id: publish
